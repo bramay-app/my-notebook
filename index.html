@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
+
+    <!-- ============ search results ============ -->
+    <title>My-NoTeBoOk — Free Online notebook with Google Drive Backup</title>
+    <meta name="description" content="Write notes in your browser with no sign-up. My-NoTeBoOk works offline, installs as an app on your phone, and backs up automatically to your Google Drive.">
+    <meta name="keywords" content="online notepad, free online notepad, web notepad, notepad online, write notes online, notes app, google drive backup, offline notepad, pwa notepad, my notes, my-notepad">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <meta name="author" content="amanyadav95">
+    <link rel="canonical" href="https://amanyadav95.github.io/my-notepad-v2/">
+    <meta name="theme-color" content="#007bff">
+    <meta name="application-name" content="My-NoTeBoOk">
+    <meta name="format-detection" content="telephone=no">
+
+    <!-- ============ link preview when the app is shared ============ -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="My-NoTeBoOk">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:title" content="My-NoTeBoOk — Free Online Notepad with Google Drive Backup">
+    <meta property="og:description" content="Write notes in your browser with no sign-up. Works offline, installs as an app, and backs up automatically to your Google Drive.">
+    <meta property="og:url" content="https://amanyadav95.github.io/my-notepad-v2/">
+    <meta property="og:image" content="https://amanyadav95.github.io/my-notepad-v2/icon512.png">
+    <meta property="og:image:width" content="512">
+    <meta property="og:image:height" content="512">
+    <meta property="og:image:alt" content="My-NoTeBoOk app icon">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="My-NoTeBoOk — Free Online Notepad with Google Drive Backup">
+    <meta name="twitter:description" content="Write notes in your browser with no sign-up. Works offline, installs as an app, and backs up automatically to your Google Drive.">
+    <meta name="twitter:image" content="https://amanyadav95.github.io/my-notepad-v2/icon512.png">
+    <meta name="twitter:image:alt" content="My-NoTeBoOk app icon">
+
+    <!-- ============ install / home-screen behaviour ============ -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="My-NoTeBoOk">
+    <link rel="apple-touch-icon" href="icon192.png">
+    <link rel="icon" type="image/svg" href="favicon.svg">
+    <link rel="stylesheet" href="bootstrap.min.css">
+    <link rel="stylesheet" href="quill.core.css">
+    <link rel="stylesheet" href="quill.snow.css">
+    <link rel="stylesheet" href="katex.min.css">
+    <link rel="manifest" href="manifest.json">
+
+    <!-- ============ machine-readable summary (Google rich results) ============ -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "name": "My-NoTeBoOk",
+          "alternateName": "my-notepad",
+          "url": "https://amanyadav95.github.io/my-notepad-v2/",
+          "inLanguage": "en"
+        },
+        {
+          "@type": "WebApplication",
+          "name": "My-NoTeBoOk",
+          "alternateName": "my-notepad",
+          "url": "https://amanyadav95.github.io/my-notepad-v2/",
+          "image": "https://amanyadav95.github.io/my-notepad-v2/icon512.png",
+          "applicationCategory": "ProductivityApplication",
+          "operatingSystem": "Any (web browser)",
+          "browserRequirements": "Requires JavaScript",
+          "inLanguage": "en",
+          "description": "A free online notepad that works offline and backs up automatically to your Google Drive.",
+          "featureList": "Write and organise notes, works offline, Google Drive two-way sync, installable app",
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+        }
+      ]
+    }
+    </script>
+<style>
+    .side-nev {
+        /* Fill the sidebar column exactly — the column is already capped to
+           the viewport, so the card can never push the page taller on short
+           screens. The card body inside scrolls when content is taller. */
+        height: 100%;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+    .side-nev .card-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto; /* safety net — normally only #indexListing scrolls */
+    }
+    /* Only the notes list scrolls; it takes all remaining sidebar height */
+    #indexListing {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        scrollbar-width: thin;              /* Firefox */
+        scrollbar-color: #adb5bd transparent;
+    }
+    /* Thin 4px scrollbar (Chrome / Edge / Safari) */
+    #indexListing::-webkit-scrollbar { width: 4px; }
+    #indexListing::-webkit-scrollbar-track { background: transparent; }
+    #indexListing::-webkit-scrollbar-thumb { background: #adb5bd; border-radius: 2px; }
+    #indexListing::-webkit-scrollbar-thumb:hover { background: #86939e; }
+    .hide{
+        display: none;
+    }
+    /* One "⋯" action button per row: opens a small Rename / Delete menu.
+       The menu is appended to <body> (a <button> row cannot hold interactive
+       children), position:fixed keeps it put while the sidebar scrolls. */
+    .row-action-btn {
+        cursor: pointer;
+        user-select: none;
+        padding: 0 .125rem;
+    }
+    .row-action-menu {
+        position: fixed;
+        z-index: 1090; /* above the mobile sidebar (1050), below toasts (1100) */
+        min-width: 132px;
+        background: #fff;
+        border: 1px solid rgba(0, 0, 0, .15);
+        border-radius: .375rem;
+        box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .15);
+        padding: .25rem;
+    }
+    .row-action-item {
+        display: block;
+        width: 100%;
+        border: 0;
+        background: transparent;
+        text-align: left;
+        padding: .375rem .5rem;
+        border-radius: .25rem;
+        font-size: .875rem;
+        cursor: pointer;
+    }
+    .row-action-item:hover {
+        background: #f1f3f5;
+    }
+    /* Blurred backdrop shown while a centered popup (delete confirm / rename)
+       is open: it covers the whole screen so every click behind the popup is
+       swallowed (background disabled), and blurs the app underneath. Sits
+       under the popups (1100) and over the row menu (1090) + sidebar (1050). */
+    .popup-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 1095;
+        background: rgba(0, 0, 0, .45);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        display: none;
+    }
+    .popup-backdrop.show {
+        display: block;
+    }
+    .border-l-b {
+        border-left: 1px solid #dee2e6;
+        border-bottom: 1px solid #dee2e6;
+    }
+    #body {
+        background-color: #fff;
+    }
+    .active-note-btn {
+        background-color: #0d6efda6 !important;
+        color: #fff !important;
+        border: 1px solid #0d6efda6 !important;
+    }
+    .active-note-div {
+        display: block;
+        border-color: #0d6efda6;
+    }
+    .active-file {
+        color: #61a1fe !important;
+        font-weight: bold;
+        border-left: 2px solid #61a1fe !important;
+    }
+    .sidebar-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.4);
+        z-index: 1040;
+    }
+    .mobile-topbar {
+        background: var(--bs-body-bg, #fff);
+    }
+    /* Sync status dot in the phone top bar. On phones the sidebar's Google
+       Sync block sits behind the ☰ drawer, so the header carries the state:
+       red = not signed in / not synced / edits pending / error,
+       green = Drive is up to date, spinner = a sync is running right now. */
+    .gs-dot {
+        flex: none;
+        width: 11px;
+        height: 11px;
+        margin-left: auto; /* hug the right edge of the top bar */
+        border-radius: 50%;
+    }
+    .gs-dot-off {
+        background: #dc3545; /* bootstrap danger */
+    }
+    .gs-dot-ok {
+        background: #198754; /* bootstrap success */
+    }
+    .gs-dot-busy {
+        width: 13px;
+        height: 13px;
+        background: transparent;
+        border: 2px solid #0d6efd; /* bootstrap primary */
+        border-top-color: transparent;
+        animation: gs-dot-spin .8s linear infinite;
+    }
+    @keyframes gs-dot-spin {
+        to { transform: rotate(360deg); }
+    }
+    @media (max-width: 767.98px) {
+        .side-nev-col {
+            position: fixed;
+            top: 0;
+            left: -85%;
+            width: 85%;
+            max-width: 320px;
+            height: 100%;
+            z-index: 1050;
+            transition: left 0.25s ease-in-out;
+            overflow-y: auto;
+            padding: 0;
+        }
+        .side-nev-col.open {
+            left: 0;
+        }
+        .side-nev-col.open ~ .sidebar-overlay,
+        .sidebar-overlay.show {
+            display: block;
+        }
+        .side-nev {
+            height: 100%;
+            border-radius: 0;
+        }
+        .side-nev h3 {
+            font-size: 1rem; /* match the mobile top bar branding size */
+        }
+    }
+    /* Fixed sidebar width on tablet/desktop: Bootstrap's col-md-3 / col-lg-2
+       make the column 25% / 16.7% of the window, so it kept shrinking (and
+       squeezing the brand onto two lines) as the window got narrower. A
+       constant 240px keeps the list readable and the heading on one line.
+       The phone drawer above keeps its own 85% / max 320px drawer sizing. */
+    @media (min-width: 768px) {
+        .side-nev-col {
+            flex: 0 0 240px;
+            width: 240px;
+            max-width: 240px;
+        }
+        /* The editor column must absorb whatever the fixed sidebar leaves
+           over. Bootstrap's col-md-9 / col-lg-10 still claim 75% / 83.3% of
+           the row, which no longer adds up to 100% next to a 240px sidebar
+           and pushed the editor (title bar, Edit/PDF buttons, text) past the
+           right edge of the screen. min-width:0 lets the column shrink, so
+           the row can never overflow the viewport at any width. */
+        .editor-col {
+            flex: 1 1 auto;
+            width: auto;
+            max-width: none;
+            min-width: 0;
+        }
+    }
+    /* "My-NoTeBoOk" headings (mobile top bar + sidebar) double as the Home button */
+    .home-title {
+        cursor: pointer;
+        user-select: none;
+        margin-bottom: 0;
+        white-space: nowrap; /* brand always on one line — never wrap/break */
+    }
+    .home-title:focus-visible {
+        outline: 2px solid #0d6efd;
+        outline-offset: 2px;
+    }
+    .form-control:focus{
+        box-shadow: none;
+    }
+    /* Sync-now pulse: visible reminder while Drive permission is still missing */
+    @keyframes gsPermissionPulse {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(13, 110, 253, .45); }
+        50% { box-shadow: 0 0 0 6px rgba(13, 110, 253, 0); }
+    }
+    #gsSyncNow.gs-needs-permission {
+        font-weight: 600;
+        animation: gsPermissionPulse 1.5s infinite;
+    }
+    /* "Sync details": the last few sync/token steps, so a phone can be
+       diagnosed from a screenshot instead of a browser console */
+    #gsDetails { margin-top: .35rem; }
+    #gsDetails summary {
+        font-size: .74rem;
+        color: #6c757d;
+        cursor: pointer;
+        user-select: none;
+    }
+    #gsEvents {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: .7rem;
+        line-height: 1.35;
+        color: #6c757d;
+        background: rgba(0, 0, 0, .05);
+        border-radius: .35rem;
+        padding: .4rem .5rem;
+        margin-top: .25rem;
+        max-height: 9.5rem;
+        overflow: auto;
+        white-space: pre-wrap;
+        word-break: break-word;
+    }
+
+    /* The layout is a fixed-viewport shell — only the components inside it
+       scroll (.ql-editor, the notes list, the home screen). Locking the
+       document stops the page from panning when the phone keyboard opens,
+       which is what made the whole page appear to scroll. */
+    html, body {
+        height: 100%;
+        overflow: hidden;
+        overscroll-behavior: none;
+    }
+
+    /* ---- Editor fills the screen height ----
+       Page stacks as: [mobile top bar] + [row], total = viewport height.
+       The row grows to fill the leftover space, and the textarea stretches
+       inside it, so the footer always sits at the bottom of the screen. */
+    .app-wrap {
+        display: flex;
+        flex-direction: column;
+        /* Definite height (not just min-height): the shell never grows with
+           content, so every min-height:0 below it caps out at the viewport
+           and long notes scroll inside .ql-editor — like the old textarea. */
+        height: 100vh;
+        height: 100dvh;
+        /* Never taller than the body. An over-tall shell (100dvh vs the
+           body's 100% disagreeing on phones) makes the overflow:hidden body
+           programmatically scrollable, and focusing the keyboard then scrolls
+           the page under the toolbar. No min-height:100dvh here either — it
+           would beat max-height and reintroduce the overflow. */
+        max-height: 100%;
+    }
+    .app-wrap > .row {
+        flex: 1 1 auto;
+        min-height: 0;
+        /* Single flex line: its cross size becomes the capped row height, so
+           the columns stretch to it instead of sizing the line to their
+           (content-based) height — which is what pushed the page taller. */
+        flex-wrap: nowrap;
+    }
+    /* min-width:0 on the whole flex chain (col → wrap → inputs → box).
+       Flex items default to min-width:auto, i.e. their content's min-content
+       width, which for the title row is input+Save+PDF ≈ 308px. On a narrow
+       phone (or a large system font) the column is smaller than that, so the
+       wrap refused to shrink, stuck out past the screen and html,body's
+       overflow:hidden clipped it — cutting the text and hiding the buttons.
+       min-width:0 lets every link shrink; the input collapses first and the
+       input-group wraps the buttons onto a second row if they still don't fit. */
+    .editor-col {
+        display: flex;
+        min-height: 0;
+        min-width: 0;
+    }
+    .editor-wrap {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+        min-width: 0;
+    }
+    /* Title bar and footer keep their natural size */
+    .editor-wrap .input-group,
+    .editor-wrap footer {
+        flex: 0 0 auto;
+    }
+    /* ---- Quill rich editor (replaces the old plain textarea) ----
+       The toolbar and #fileText (Quill's container) sit in one bordered box,
+       so they move as a single unit: the toolbar is pinned to the top of the
+       box and the content scrolls beneath it, exactly like the textarea did. */
+    .editor-box {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+        min-width: 0;            /* never wider than the column (see above) */
+        border: 1px solid #ced4da;
+        border-radius: .375rem;
+        /* No overflow:hidden here on purpose: Quill renders its link tooltip
+           inside the container and it must not be clipped by the box. */
+    }
+    #toolbar-container {
+        flex: 0 0 auto;
+        /* Not position:sticky on purpose — sticky would latch onto the body's
+           scrollport whenever focus/keyboard makes the body scroll a few px,
+           painting the toolbar over the first line you type. The flex box
+           already holds it at the top of the editor at all times. */
+        background: #fff;
+        border: 0;
+        border-bottom: 1px solid #ced4da;
+        border-radius: .375rem .375rem 0 0;  /* match the box's top corners */
+        padding: .4rem .5rem;
+    }
+    /* Numeric font-size picker (Google Docs style). Quill's snow theme only
+       ships labels for the legacy small/large/huge values, so each row shows
+       its own option text (data-label, e.g. "14") instead. Before Quill tags
+       the label — no selection yet, or the default row — show 16, the
+       editor's 1rem base size. 52px fits two digits plus the dropdown chevron. */
+    #toolbar-container .ql-picker.ql-fontsize { width: 52px; }
+    #toolbar-container .ql-picker.ql-fontsize .ql-picker-label[data-label]::before,
+    #toolbar-container .ql-picker.ql-fontsize .ql-picker-item[data-label]::before {
+        content: attr(data-label);
+    }
+    #toolbar-container .ql-picker.ql-fontsize .ql-picker-label::before,
+    #toolbar-container .ql-picker.ql-fontsize .ql-picker-item::before {
+        content: '16';
+    }
+    #fileText {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        height: auto;          /* flexbox decides the height, not Quill's 100% */
+        min-height: 120px;
+        border: 0;             /* .editor-box draws the frame around both */
+        border-radius: 0;
+        font-family: inherit;  /* Bootstrap's font, not Quill's Helvetica */
+        font-size: 1rem;
+    }
+    #fileText > .ql-editor {
+        flex: 1 1 auto;
+        min-height: 0;
+        height: auto;
+        font-size: 1rem;
+    }
+    #fileText > .ql-editor.ql-blank::before {
+        color: #6c757d;
+        font-style: normal;
+    }
+    /* ---- Home screen: shown instead of the empty title/textarea whenever
+       no file is open. It explains what the app does (local storage, Drive
+       sync, installable app) and offers the main action. ---- */
+    .editor-inputs {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+        min-width: 0;
+    }
+    .home-screen {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;              /* content scrolls on short screens */
+        padding: 1rem .75rem 1.5rem;
+        scrollbar-width: thin;
+    }
+    /* Centered content column (search field intentionally not included) */
+    .home-inner {
+        width: 100%;
+        max-width: 660px;
+        margin: 0 auto;
+    }
+    /* Big serif headline, two lines (line breaks come from JS via \n) */
+    .home-hero {
+        font-family: Georgia, "Times New Roman", Times, serif;
+        font-size: clamp(1.45rem, 3vw, 2rem);
+        line-height: 1.3;
+        font-weight: 500;
+        color: #212529;
+        white-space: pre-line;
+        margin: .25rem 0 1.75rem;
+    }
+    /* ---- Recent section: label rule + tappable rows ---- */
+    .recent-head {
+        font-size: .8rem;
+        color: #6c757d;
+        padding-bottom: .35rem;
+        border-bottom: 1px solid #e9ecef;
+    }
+    .recent-row {
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        width: 100%;
+        padding: .5rem .35rem;
+        background: none;
+        border: 0;
+        border-bottom: 1px solid #f1f3f5;
+        text-align: left;
+        cursor: pointer;
+    }
+    .recent-row:hover,
+    .recent-row:focus-visible {
+        background: #f8f9fa;
+    }
+    .rr-icon {
+        flex: 0 0 auto;
+        width: 26px;
+        height: 26px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 7px;
+        background: #e7f1ff;
+        color: #0d6efd;
+    }
+    .recent-new .rr-icon {
+        background: #fff0e6;
+        color: #fd7e14;
+        font-size: 1rem;
+        font-weight: 700;
+        line-height: 1;
+    }
+    .rr-body {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+    }
+    .rr-name {
+        font-size: .875rem;
+        font-weight: 600;
+        color: #212529;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .rr-note {
+        font-size: .72rem;
+        color: #6c757d;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .rr-time {
+        margin-left: auto;
+        padding-left: .5rem;
+        font-size: .72rem;
+        color: #adb5bd;
+        white-space: nowrap;
+    }
+    /* ---- Feature list: Bootstrap accordion-flush ----
+       Replaces the old 2 × 2 card. "flush" = no outer frame and no rounded
+       corners: only the hairline dividers between rows. Every row starts
+       collapsed, so the home screen stays short until a row is tapped. */
+    .features-accordion {
+        margin-top: 1.75rem;
+        --bs-accordion-border-color: #e9ecef; /* the card's old hairline grey */
+    }
+    .features-accordion .accordion-button {
+        padding: .8rem 1rem;
+        font-size: .875rem;
+        font-weight: 600;
+    }
+    .features-accordion .accordion-body {
+        padding: 0 1rem .9rem;
+    }
+    .fc-text {
+        font-size: .8rem;
+        line-height: 1.45;
+        color: #6c757d;
+        margin: 0;
+    }
+    .feature-ico {
+        font-size: 1rem;
+        margin-right: .3rem;
+    }
+
+    /* ---- Download as PDF (html2pdf.js source view) ----
+       #printView is parked off-screen: html2pdf.js clones it into its own
+       container (opacity:0 overlay) and renders THAT, so the source never
+       shows. downloadFileAsPDF() (app.js) fills it and hands it to html2pdf,
+       which slices it into A4 pages and saves the .pdf directly: no print
+       dialog. The body reuses Quill's .ql-editor classes, so the PDF
+       typography matches the on-screen editor exactly. */
+    #printView {
+        position: absolute;
+        top: 0;
+        left: -10000px; /* off-screen — the visible app never shows it */
+        width: 794px;   /* A4 width at 96dpi — keeps text wrapping page-like */
+        max-height: 100vh; /* never grows the (overflow:hidden) body */
+        overflow: hidden;  /* long files clip HERE; the clone below doesn't */
+        background: #fff;
+        color: #212529;
+        padding: 0; /* page whitespace comes from html2pdf's margin option */
+    }
+    /* The clone html2pdf makes of #printView must sit in normal flow inside
+       its container: an out-of-flow clone gives that container zero height,
+       html2canvas then renders a zero-height canvas, and the PDF comes out
+       empty (no image is ever added). width:auto makes the text wrap to the
+       page width (190mm) instead of overflowing it. */
+    .html2pdf__container > #printView {
+        position: static;
+        left: auto;
+        top: auto;
+        width: auto;
+        max-height: none;
+        overflow: visible;
+    }
+    /* Manual Ctrl+P also prints just the file content, never the app chrome */
+    @media print {
+        html, body {
+            height: auto;
+            overflow: visible;
+        }
+        .app-wrap,
+        .row-action-menu,
+        .sidebar-overlay {
+            display: none !important;
+        }
+        #printView {
+            position: static;
+            left: auto;
+            width: auto;
+            max-height: none;
+            overflow: visible;
+        }
+    }
+    #printView .print-title {
+        font-size: 1.4rem;
+        font-weight: 600;
+        color: #212529;
+        margin: 0 0 .6rem;
+        padding-bottom: .4rem;
+        border-bottom: 2px solid #dee2e6;
+    }
+    /* Same .ql-editor typography as the editor, but flowing for paper */
+    #printView .ql-editor {
+        height: auto;
+        max-height: none;
+        overflow: visible;
+        padding: 0;
+        font-size: 12pt;
+        line-height: 1.5;
+    }
+    #printView .ql-editor > * {
+        cursor: auto;
+    }
+    /* Quill zeroes block margins for the tight editor layout — put some
+       back so the PDF is readable */
+    #printView .ql-editor p {
+        margin: 0 0 .5em;
+    }
+    #printView .ql-editor h1,
+    #printView .ql-editor h2,
+    #printView .ql-editor h3,
+    #printView .ql-editor h4,
+    #printView .ql-editor h5,
+    #printView .ql-editor h6 {
+        margin: .8em 0 .4em;
+    }
+    #printView .ql-editor ol,
+    #printView .ql-editor ul {
+        margin: 0 0 .5em;
+    }
+    #printView .ql-editor blockquote {
+        margin: 0 0 .5em;
+        padding-left: .8em;
+        border-left: 3px solid #dee2e6;
+        color: #6c757d;
+    }
+    #printView .ql-editor pre {
+        margin: 0 0 .5em;
+        padding: .6em;
+        background: #f8f9fa;
+        border-radius: 4px;
+    }
+    #printView .ql-editor a {
+        color: #0d6efd;
+    }
+    /* Older plain-HTML saves lack Quill's .ql-ui markers (its bullet /
+       number glyphs hang off those), so give those items native markers */
+    #printView .ql-editor li:not(:has(> .ql-ui)) {
+        list-style: disc;
+    }
+    #printView .ql-editor ol li:not(:has(> .ql-ui)) {
+        list-style: decimal;
+    }
+    /* ---- never cut a line between two pages ----
+       html2pdf.js cuts the rendered page at fixed intervals, so a line on
+       the boundary would be sliced in half. Its pagebreak plugin (css mode,
+       on by default) reads these page-break-inside:avoid rules from the
+       clone's computed styles and drops a spacer before any block that
+       would straddle a cut, pushing the whole block down to the next page.
+       Every Quill line is its own <p>/<li>, so lines move intact instead of
+       being cut. Also honored by the browser on a manual Ctrl+P. */
+    #printView .print-title,
+    #printView .ql-editor :is(p, h1, h2, h3, h4, h5, h6, li, blockquote, pre, img, table, tr) {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+</style>
+</head>
+<body>
+    <div class="app-wrap">
+        <!-- Mobile top bar: only visible below md breakpoint -->
+        <div class="d-md-none d-flex align-items-center p-2 border-bottom mobile-topbar">
+            <button id="sidebarToggle" class="btn btn-outline-secondary btn-sm me-2" type="button" onclick="toggleSidebar()" aria-label="Toggle notes menu">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-list" viewBox="0 0 16 16">
+                   <path fill-rule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5"/>
+                </svg>
+            </button>
+            <h3 class="text-light-emphasis home-title" role="button" tabindex="0" title="" aria-label="My-NoTeBoOk home">My-NoTeBoOk</h3>
+            <!-- Drive sync state, visible without opening the ☰ drawer -->
+            <span id="gsStatusDot" class="gs-dot gs-dot-off" role="status" title="Google Drive: not signed in" aria-label="Google Drive: not signed in"></span>
+        </div>
+        <!-- Dark backdrop shown behind the sidebar on mobile -->
+        <div id="sidebarOverlay" class="sidebar-overlay" onclick="closeSidebar()"></div>
+        <div class="row m-1">
+            <div class="col-12 col-md-3 col-lg-2 side-nev-col" id="sideNevCol">
+            <div class="card side-nev">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="text-light-emphasis mb-0 home-title" role="button" tabindex="0" title="" aria-label="My-NoTeBoOk home">My-NoTeBoOk</h3>
+                        <button type="button" class="btn btn-sm btn-outline-secondary d-md-none close-sidebar-btn" onclick="closeSidebar()" aria-label="Close menu">&times;</button>
+                    </div>
+                    <button id="newNote" type="button" class="btn btn-outline-secondary btn-sm w-100 mb-2 mt-2">+NoteBook</button>
+                    <div class="input-group input-group-sm mb-2">
+                        <input id="newNoteTitle" type="text"  class="form-control input-group-sm hide" placeholder="Type title here" maxlength="30">
+                        <button id="newNoteAdd" type="button" class="btn btn-sm btn-outline-primary hide">Add</button>
+                    </div>
+                    <div id="indexListing"></div>
+                    <button id="update-btn" type="button" class="btn btn-sm btn-outline-primary w-100 my-2" style="display:none;">
+                        Update available — click to Install
+                    </button>
+                    <div id="gsSection" class="border-top mt-2 pt-2">
+                        <small class="text-muted fw-semibold d-block mb-1">Google Sync</small>
+                        <div id="gsSignedOut">
+                            <div id="gsGoogleBtn" aria-labelledby="button-label"></div>
+                            <span id="button-label" class="visually-hidden">Sign in with Google</span>
+                            <small class="text-muted d-block mt-1">Sign in to back up your notes to your Google Drive.</small>
+                        </div>
+                        <div id="gsSignedIn" style="display:none;">
+                            <div class="d-flex align-items-center mb-2">
+                                <img id="gsAvatar" src="" alt="" class="rounded-circle me-2" width="24" height="24" onerror="this.style.display='none'">
+                                <small id="gsName" class="text-truncate fw-semibold"></small>
+                            </div>
+                            <div class="d-flex gap-1">
+                                <button id="gsSyncNow" type="button" class="btn btn-sm btn-outline-primary flex-fill">Sync now</button>
+                                <button id="gsRestore" type="button" class="btn btn-sm btn-outline-secondary flex-fill">Restore</button>
+                            </div>
+                            <button id="gsSignOut" type="button" class="btn btn-sm btn-outline-danger w-100 mt-1">Sign out</button>
+                            <small id="gsLastSync" class="text-muted d-block mt-1"></small>
+                            <small id="gsError" class="text-danger d-block mt-1" style="display:none;"></small>
+                            <details id="gsDetails" style="display:none;">
+                                <summary>Sync details</summary>
+                                <div id="gsEvents"></div>
+                            </details>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </div>
+            <div class="col-12 col-md-9 col-lg-10 editor-col">
+              <div class="editor-wrap">
+                <div id="editorInputs" class="editor-inputs" style="display:none;">
+                  <div class="input-group mb-1">
+                    <input type="text" id="fileTitle" class="form-control" placeholder="Title" aria-label="Title" aria-describedby="saveNote" maxlength="60" disabled>
+                    <button class="btn btn-outline-secondary" type="button" id="saveNote"></button>
+                    <button class="btn btn-outline-secondary" type="button" id="printPdfBtn" title="Download as PDF" aria-label="Download as PDF">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-download" viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
+                        <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/>
+                      </svg> PDF
+                    </button>
+                  </div>
+                  <!-- Toolbar + editor form one bordered box so they move as a
+                       single unit and the toolbar always sits on top -->
+                  <div class="editor-box">
+                    <!-- Full Quill toolbar — formats: https://quilljs.com/docs/formats -->
+                    <div id="toolbar-container">
+                      <span class="ql-formats">
+                        <select class="ql-font" title="Font family"></select>
+                        <select class="ql-fontsize" title="Font size">
+                          <option value="8px">8</option>
+                          <option value="9px">9</option>
+                          <option value="10px">10</option>
+                          <option value="11px">11</option>
+                          <option value="12px">12</option>
+                          <option value="14px">14</option>
+                          <option value="16px" selected>16</option>
+                          <option value="18px">18</option>
+                          <option value="20px">20</option>
+                          <option value="22px">22</option>
+                          <option value="24px">24</option>
+                          <option value="26px">26</option>
+                          <option value="28px">28</option>
+                          <option value="36px">36</option>
+                          <option value="48px">48</option>
+                          <option value="72px">72</option>
+                        </select>
+                      </span>
+                      <span class="ql-formats">
+                        <button type="button" class="ql-bold" title="Bold"></button>
+                        <button type="button" class="ql-italic" title="Italic"></button>
+                        <button type="button" class="ql-underline" title="Underline"></button>
+                        <button type="button" class="ql-strike" title="Strikethrough"></button>
+                      </span>
+                      <span class="ql-formats">
+                        <select class="ql-color" title="Text color"></select>
+                        <select class="ql-background" title="Highlight color"></select>
+                      </span>
+                      <span class="ql-formats">
+                        <button type="button" class="ql-script" value="sub" title="Subscript"></button>
+                        <button type="button" class="ql-script" value="super" title="Superscript"></button>
+                      </span>
+                      <span class="ql-formats">
+                        <button type="button" class="ql-header" value="1" title="Heading 1"></button>
+                        <button type="button" class="ql-header" value="2" title="Heading 2"></button>
+                        <button type="button" class="ql-blockquote" title="Quote"></button>
+                        <button type="button" class="ql-code-block" title="Code block"></button>
+                      </span>
+                      <span class="ql-formats">
+                        <button type="button" class="ql-list" value="ordered" title="Numbered list"></button>
+                        <button type="button" class="ql-list" value="bullet" title="Bulleted list"></button>
+                        <button type="button" class="ql-indent" value="-1" title="Decrease indent"></button>
+                        <button type="button" class="ql-indent" value="+1" title="Increase indent"></button>
+                      </span>
+                      <span class="ql-formats">
+                        <button type="button" class="ql-direction" value="rtl" title="Right-to-left"></button>
+                        <select class="ql-align" title="Text alignment"></select>
+                      </span>
+                      <span class="ql-formats">
+                        <button type="button" class="ql-link" title="Insert link"></button>
+                        <button type="button" class="ql-formula" title="Insert formula (KaTeX)"></button>
+                      </span>
+                      <span class="ql-formats">
+                        <button type="button" class="ql-clean" title="Clear formatting"></button>
+                      </span>
+                    </div>
+                    <!-- Quill mounts the rich editor inside this container -->
+                    <div id="fileText"></div>
+                  </div>
+                </div>
+                <!-- Home screen: replaces the empty inputs while no file is open -->
+                <div id="homeScreen" class="home-screen">
+                  <div class="home-inner">
+                    <h3 id="homeHint" class="home-hero">Select a note to open it,
+or start a new notebook.</h3>
+
+                    <!-- Recent: new-note row (phones/tablets) + last opened/saved files -->
+                    <section id="recentWrap" class="recent-wrap">
+                      <div class="recent-head">Recent</div>
+                      <!-- Phones/tablets only: desktop has "+NoteBook" in the sidebar -->
+                      <button type="button" id="homeNewNote" class="recent-row recent-new d-md-none">
+                        <span class="rr-icon">+</span>
+                        <span class="rr-body"><span class="rr-name">New notebook</span></span>
+                      </button>
+                      <div id="recentFiles" class="recent-list"></div>
+                    </section>
+
+                    <!-- Features: Bootstrap accordion-flush. All four rows
+                         start collapsed — click a row's header to expand it. -->
+                    <section id="featuresAccordion" class="accordion accordion-flush features-accordion">
+                      <div class="accordion-item">
+                        <h2 class="accordion-header">
+                          <button id="featStorageBtn" class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#featStorage" aria-expanded="false" aria-controls="featStorage">
+                            <span class="feature-ico">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-floppy-fill" viewBox="0 0 16 16">
+                                    <path d="M0 1.5A1.5 1.5 0 0 1 1.5 0H3v5.5A1.5 1.5 0 0 0 4.5 7h7A1.5 1.5 0 0 0 13 5.5V0h.086a1.5 1.5 0 0 1 1.06.44l1.415 1.414A1.5 1.5 0 0 1 16 2.914V14.5a1.5 1.5 0 0 1-1.5 1.5H14v-5.5A1.5 1.5 0 0 0 12.5 9h-9A1.5 1.5 0 0 0 2 10.5V16h-.5A1.5 1.5 0 0 1 0 14.5z"/>
+                                    <path d="M3 16h10v-5.5a.5.5 0 0 0-.5-.5h-9a.5.5 0 0 0-.5.5zm9-16H4v5.5a.5.5 0 0 0 .5.5h7a.5.5 0 0 0 .5-.5zM9 1h2v4H9z"/>
+                                </svg>
+                            </span>Stored on this device
+                          </button>
+                        </h2>
+                        <div id="featStorage" class="accordion-collapse collapse" data-bs-parent="#featuresAccordion">
+                          <div class="accordion-body">
+                            <p class="fc-text">
+                              Saved in this browser's local storage — no server, no account. Works offline;
+                              nothing is uploaded until you turn on sync.
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="accordion-item">
+                        <h2 class="accordion-header">
+                          <button id="featDriveBtn" class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#featDrive" aria-expanded="false" aria-controls="featDrive">
+                            <span class="feature-ico">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-cloud-check-fill" viewBox="0 0 16 16">
+                                    <path d="M8 2a5.53 5.53 0 0 0-3.594 1.342c-.766.66-1.321 1.52-1.464 2.383C1.266 6.095 0 7.555 0 9.318 0 11.366 1.708 13 3.781 13h8.906C14.502 13 16 11.57 16 9.773c0-1.636-1.242-2.969-2.834-3.194C12.923 3.999 10.69 2 8 2m2.354 4.854-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7 8.793l2.646-2.647a.5.5 0 0 1 .708.708"/>
+                                </svg>
+                            </span>Google Drive sync
+                          </button>
+                        </h2>
+                        <div id="featDrive" class="accordion-collapse collapse" data-bs-parent="#featuresAccordion">
+                          <div class="accordion-body">
+                            <p class="fc-text">
+                              Backs up to <code>my-notebook-backup.json</code> in My Drive and syncs a few seconds
+                              after each change.
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="accordion-item">
+                        <h2 class="accordion-header">
+                          <button id="featOrganiseBtn" class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#featOrganise" aria-expanded="false" aria-controls="featOrganise">
+                            <span class="feature-ico">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-file-earmark-check-fill" viewBox="0 0 16 16">
+                                    <path d="M9.293 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.707A1 1 0 0 0 13.707 4L10 .293A1 1 0 0 0 9.293 0M9.5 3.5v-2l3 3h-2a1 1 0 0 1-1-1m1.354 4.354-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 9.793l2.646-2.647a.5.5 0 0 1 .708.708"/>
+                                </svg>
+                            </span>Organise
+                          </button>
+                        </h2>
+                        <div id="featOrganise" class="accordion-collapse collapse" data-bs-parent="#featuresAccordion">
+                          <div class="accordion-body">
+                            <p class="fc-text">
+                              <strong>+NoteBook</strong> → <strong>+Note</strong> → click a note to read or edit.
+                              <strong>⋯</strong> opens Rename / Download PDF / Delete — you can also edit the open note's title;
+                              the <strong>My-NoTeBoOk</strong> heading returns here. Titles take letters, numbers and spaces.
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="accordion-item">
+                        <h2 class="accordion-header">
+                          <button id="featInstallBtn" class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#featInstall" aria-expanded="false" aria-controls="featInstall">
+                            <span class="feature-ico">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-phone-fill" viewBox="0 0 16 16">
+                                    <path d="M3 2a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm6 11a1 1 0 1 0-2 0 1 1 0 0 0 2 0"/>
+                                </svg>
+                            </span>Installable app
+                          </button>
+                        </h2>
+                        <div id="featInstall" class="accordion-collapse collapse" data-bs-parent="#featuresAccordion">
+                          <div class="accordion-body">
+                            <p class="fc-text">
+                              Install from your browser menu for a full-screen app. New versions apply
+                              themselves from the sidebar's <strong>Update available</strong> link.
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </div>
+                <footer class="text-center text-muted small border-top py-2 mt-2">
+                    <a href="http://www.linkedin.com/in/aman-yadav-3ab0a018a" class="float-end text-decoration-none" style="margin-left: 10px" target="_blank" rel="noopener noreferrer"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-linkedin" viewBox="0 0 16 16">
+                    <path d="M0 1.146C0 .513.526 0 1.175 0h13.65C15.474 0 16 .513 16 1.146v13.708c0 .633-.526 1.146-1.175 1.146H1.175C.526 16 0 15.487 0 14.854zm4.943 12.248V6.169H2.542v7.225zm-1.2-8.212c.837 0 1.358-.554 1.358-1.248-.015-.709-.52-1.248-1.342-1.248S2.4 3.226 2.4 3.934c0 .694.521 1.248 1.327 1.248zm4.908 8.212V9.359c0-.216.016-.432.08-.586.173-.431.568-.878 1.232-.878.869 0 1.216.662 1.216 1.634v3.865h2.401V9.25c0-2.22-1.184-3.252-2.764-3.252-1.274 0-1.845.7-2.165 1.193v.025h-.016l.016-.025V6.169h-2.4c.03.678 0 7.225 0 7.225z"/>
+                    </svg> linkedin</a>
+                    <a href="terms.html" class="float-end text-decoration-none">Terms &amp; Conditions</a>
+                </footer>
+              </div>
+            </div>
+        </div>
+        <!-- Message toasts stay above the popup backdrop (a rename rejection
+             toast must be readable while the rename popup is open) -->
+        <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1110;">
+          <div id="liveToast" class="toast align-items-center border-0" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+              <div id="toastBody" class="toast-body">
+                </div>
+              <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+          </div>
+        </div>
+        <!-- Popup backdrop: shown while the delete-confirm / rename popup is
+             open (see setPopupBackdrop in app.js). Blocks every click behind
+             the popup and blurs the app underneath. -->
+        <div id="popupBackdrop" class="popup-backdrop"></div>
+        <!-- Confirm toast (centered on screen) -->
+        <div class="toast-container position-fixed top-50 start-50 translate-middle p-3" style="z-index: 1100;">
+          <div class="toast" id="confirmToast" role="alert" aria-live="assertive" aria-atomic="true" style="min-width: 280px; background-color: #fff;">
+            <div class="toast-body">
+              <p id="confirmToastBody" class="mb-2">Are you sure?</p>
+              <div class="d-flex justify-content-end gap-2">
+                <button type="button" class="btn btn-danger btn-sm" id="toastTakeAction">Delete</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="toastCloseBtn">Cancel</button>
+              </div>
+            </div>
+          </div>
+          <!-- Rename popup: same centered toast as the confirm dialog, plus a
+               text field and a Save button. Never auto-hides — typing must not
+               close it; Save / Cancel / Esc do. -->
+          <div class="toast" id="renameToast" role="dialog" aria-live="assertive" aria-atomic="true" style="min-width: 280px; background-color: #fff;">
+            <div class="toast-body">
+              <p id="renameToastBody" class="mb-2">Rename</p>
+              <div class="input-group input-group-sm mb-2">
+                <input type="text" id="renameToastInput" class="form-control" placeholder="New name" aria-label="New name">
+              </div>
+              <div class="d-flex justify-content-end gap-2">
+                <button type="button" class="btn btn-primary btn-sm" id="renameToastSave">Save</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="renameToastCancel">Cancel</button>
+              </div>
+            </div>
+          </div>
+        </div>
+    </div>
+    <!-- Off-screen staging area for "Download as PDF": filled by
+         downloadFileAsPDF() in app.js, then handed to html2pdf.js, which
+         saves the .pdf directly (no print dialog). -->
+    <div id="printView" aria-hidden="true">
+      <div class="print-title" id="printTitle"></div>
+      <div class="ql-editor" id="printBody"></div>
+    </div>
+    <script src="bootstrap.bundle.min.js"></script>
+    <script src="jquery-4.0.0.min.js"></script>
+    <script src="popper.min.js"></script>
+    <script src="pwa-update.js"></script>
+    <script src="katex.min.js"></script>
+    <script src="quill.min.js"></script>
+    <script src="html2pdf.bundle.min.js"></script>
+    <script src="storage.js"></script>
+    <script src="app.js"></script>
+    <script src="https://accounts.google.com/gsi/client" async></script>
+    <script src="google-sync.js"></script>
+</body>
+</html>
