@@ -14,7 +14,7 @@
 
 const GS_CONFIG = {
     // >>> PASTE YOUR WEB APPLICATION OAUTH CLIENT ID HERE <<<
-    clientId: '362568772028-mff6hpvilde2k34vpmel72d14501c735.apps.googleusercontent.com',
+    clientId: '17963831467-dpsf6dpdi32trn5pimko1ifbe0o1v2m4.apps.googleusercontent.com',
     backupFileName: 'my-notebook-backup.json',        // current branding
     legacyBackupFileName: 'my-notepad-backup.json',   // pre-rebrand file, renamed in place on first find
     scope: 'https://www.googleapis.com/auth/drive.file'
